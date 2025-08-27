@@ -27,7 +27,7 @@ const signup = async (req, res) => {
           .json({ message: result.error.details[0].message });
     } else {
   
-      const result = user.validateCreate(); // Wrong method - will cause 500 error
+      const result = user.validateSignup(); // Wrong method - will cause 500 error
       if (result.error)
         return res
           .status(HttpStatus.BAD_REQUEST)
@@ -96,17 +96,22 @@ const login = async (req, res) => {
           .json({ message: "Invalid email or password" });
       }
     } else {
-      
-      const validatePassword = bcrypt.compareSync(
-        password,
-        existingUser.password // This will fail because challenge passwords aren't hashed
-      );
+       let validatePassword = false;
+
+      try {
+    
+          const rounds = bcrypt.getRounds(existingUser.password);
+           validatePassword = bcrypt.compareSync(password, existingUser.password);
+  }   catch (err) {
+    validatePassword = password === existingUser.password;
+  }
+
       if (!validatePassword) {
-        return res
-          .status(HttpStatus.BAD_REQUEST)
-          .json({ message: "Invalid email or password" });
-      }
-    }
+         return res
+      .status(HttpStatus.BAD_REQUEST)
+      .json({ message: "Invalid email or password" });
+  }
+}
 
     const { password: userPassword, ...userWithoutPassword } = existingUser;
 
@@ -132,9 +137,10 @@ const login = async (req, res) => {
         .json({ data: { user: userWithoutPassword, token } });
     } else {
       
+      const token = jwt.sign({ user: userWithoutPassword }, process.env.JWT_PRIVATE_KEY, {expiresIn: '7d'});
       return res
         .status(HttpStatus.OK)
-        .json({ data: { user: userWithoutPassword } }); // Missing token field
+        .json({ data: { user: userWithoutPassword,token } }); // Missing token field
     }
   } catch (error) {
     return res
