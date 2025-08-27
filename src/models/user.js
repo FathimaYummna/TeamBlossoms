@@ -61,16 +61,26 @@ class User {
   };
 
   validatePasswordComplexity = (password) => {
-    if (!password || password.length < 6) { 
-      return { error: "Password must be at least 6 characters in length" }; 
+    if (!password || password.length < 9) { 
+      return { error: "Password must be at least 9 characters in length" }; 
     }
-    
     
     
     if (!/[a-z]/.test(password)) {
       return { error: "Password must contain at least one lowercase letter" };
     }
     
+    if (!/[A-Z]/.test(password)) {
+      return { error: "Password must contain at least one uppercase letter" };
+    }
+
+    if (!/\d/.test(password)) {
+      return { error: "Password must contain at least one number" };
+    }
+
+    if (!/[@$!%*?&]/.test(password)) {
+      return { error: "Password must contain at least one special character" };
+    }
    
     return { valid: true };
   };
@@ -99,3 +109,4 @@ class User {
 }
 
 export default User;
+
